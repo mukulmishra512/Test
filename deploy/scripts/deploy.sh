@@ -59,9 +59,11 @@ cleanup_failed_target() {
   docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" --profile "$TARGET_SLOT" stop || true
 }
 
-# 1. Pull target images
-docker pull "${DOCKER_REGISTRY}/mern-mysql-backend:${IMAGE_TAG}"
-docker pull "${DOCKER_REGISTRY}/mern-mysql-frontend:${IMAGE_TAG}"
+# 1. Pull target images (skip when using locally built images)
+if [ "$DOCKER_REGISTRY" != "local" ]; then
+  docker pull "${DOCKER_REGISTRY}/mern-mysql-backend:${IMAGE_TAG}"
+  docker pull "${DOCKER_REGISTRY}/mern-mysql-frontend:${IMAGE_TAG}"
+fi
 
 # 2. Ensure MySQL is running and healthy first
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d mysql
