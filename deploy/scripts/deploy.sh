@@ -18,6 +18,7 @@ if [ ! -f "$ENV_FILE" ]; then
 fi
 
 mkdir -p "$STATE_DIR"
+cd "$APP_DIR"
 
 # Export .env.prod variables for docker compose interpolation
 set -a

@@ -7,6 +7,8 @@ COMPOSE_FILE="${APP_DIR}/docker-compose.prod.yml"
 ENV_FILE="${APP_DIR}/.env.prod"
 NGINX_UPSTREAM_DEST="/etc/nginx/conf.d/auth-app-upstreams.conf"
 
+cd "$APP_DIR"
+
 if [ ! -f "${STATE_DIR}/previous_slot" ]; then
   echo "ERROR: No previous_slot state found. Cannot roll back automatically."
   exit 1
