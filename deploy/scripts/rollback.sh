@@ -56,6 +56,7 @@ done
 sudo cp "${APP_DIR}/deploy/nginx/upstreams-${PREV_SLOT}.inc" "$NGINX_UPSTREAM_DEST"
 sudo nginx -t
 sudo systemctl reload nginx
+sleep 1
 
 # Verify restored live endpoint
 curl -fsS --retry 3 --retry-delay 1 "http://127.0.0.1/health" >/dev/null

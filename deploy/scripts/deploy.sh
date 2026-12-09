@@ -108,6 +108,7 @@ if ! sudo nginx -t; then
 fi
 
 sudo systemctl reload nginx
+sleep 1
 
 # 7. Verify live traffic via Nginx immediately after cutover
 if ! curl -fsS --retry 3 --retry-delay 1 "http://127.0.0.1/health" >/dev/null 2>&1; then
