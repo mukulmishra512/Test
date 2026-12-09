@@ -1,0 +1,38 @@
+groups:
+  - name: auth_app_alerts
+    rules:
+      - alert: AuthBackendHighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 1)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High HTTP 5xx error rate on auth-backend"
+          description: "More than 5% of backend requests are returning 5xx errors."
+
+      - alert: AuthBackendHighLatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(http_request_duration_seconds_bucket[5m])) by (le)
+          ) > 1.0
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 latency on auth-backend"
+          description: "95th percentile API response latency exceeded 1 second."
+
+      - alert: BothBackendSlotsDown
+        expr: sum(up{job=~"auth-backend-.*"}) == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "All auth-backend slots are down"
+          description: "Neither blue nor green backend instances are responding to /metrics."

@@ -1,0 +1,90 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: auth-mysql-prod
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_prod_data:/var/lib/mysql
+      - ./backend/sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  backend-blue:
+    image: ${DOCKER_REGISTRY}/mern-mysql-backend:${BLUE_TAG:-latest}
+    container_name: auth-backend-blue
+    profiles: ["blue"]
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file:
+      - .env.prod
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      APP_VERSION: ${BLUE_TAG:-latest}
+      DB_HOST: mysql
+      DB_PORT: 3306
+    ports:
+      - "127.0.0.1:5001:5000"
+    networks:
+      - app_net
+
+  frontend-blue:
+    image: ${DOCKER_REGISTRY}/mern-mysql-frontend:${BLUE_TAG:-latest}
+    container_name: auth-frontend-blue
+    profiles: ["blue"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:80"
+    networks:
+      - app_net
+
+  backend-green:
+    image: ${DOCKER_REGISTRY}/mern-mysql-backend:${GREEN_TAG:-latest}
+    container_name: auth-backend-green
+    profiles: ["green"]
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file:
+      - .env.prod
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      APP_VERSION: ${GREEN_TAG:-latest}
+      DB_HOST: mysql
+      DB_PORT: 3306
+    ports:
+      - "127.0.0.1:5002:5000"
+    networks:
+      - app_net
+
+  frontend-green:
+    image: ${DOCKER_REGISTRY}/mern-mysql-frontend:${GREEN_TAG:-latest}
+    container_name: auth-frontend-green
+    profiles: ["green"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3002:80"
+    networks:
+      - app_net
+
+volumes:
+  mysql_prod_data:
+
+networks:
+  app_net:
+    name: auth_prod_net
+    driver: bridge
